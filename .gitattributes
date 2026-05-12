@@ -1,0 +1,20 @@
+# Normaliza fin de línea a LF en el repo (trabajamos en Windows y Linux/Vercel)
+* text=auto eol=lf
+
+# Scripts de Windows: CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binarios (no tocar EOL ni hacer diff)
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.avif binary
+*.svg  text
+*.woff  binary
+*.woff2 binary
+*.pdf  binary
