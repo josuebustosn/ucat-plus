@@ -19,7 +19,7 @@ Ejecutado todo lo que se puede sin el proyecto Supabase real. **Buildea, typeche
 - **Tooling:** `vitest.config.ts` + `vitest.setup.ts` + `lib/grades.ts` (`currentWeightedAverage`, `requiredScoreToPass` — la lógica de "qué necesito para pasar") + `lib/grades.test.ts` (8 tests ✓). `playwright.config.ts` (+ proyecto `mobile-chrome`) + `e2e/home.spec.ts`. `.prettierrc.json`, `.prettierignore`. `.github/workflows/ci.yml` (lint + typecheck + test:run + build con env dummy).
 - **Docs:** ADR `docs/architecture/0001-stack-y-decisiones-base.md`. `.env.local` con placeholders Supabase + `APP_ENCRYPTION_KEY` real (dev — no reusar en prod).
 - **Verificado:** `npm run typecheck` ✓ · `npm run lint` ✓ · `npm run test:run` ✓ (8/8) · `npm run build` ✓ (rutas: `/`, `/login`, `/signup` static; `/dashboard`, `/auth/*` dynamic; Proxy/Middleware activo).
-- **Sin commitear todavía** — esperando que Josué corra `npm run dev`, eche un ojo y dé OK.
+- **Commiteado** en `d05d5b7` (bootstrap inicial, 75 archivos). Repo **público**: https://github.com/josuebustosn/ucat-plus (`main` pusheado). `.env.local` gitignoreado ✓ — la `service_role` key no se filtra al repo público.
 
 **TODOs menores:** migrar `middleware.ts` → `proxy.ts` (Next 16); `npm run format` para uniformizar estilo (shadcn genera sin `;`); considerar `resolve.tsconfigPaths: true` en vez del plugin `vite-tsconfig-paths`; añadir `<Database>` a los clientes Supabase tras `gen:types`.
 
@@ -30,6 +30,12 @@ Ejecutado todo lo que se puede sin el proyecto Supabase real. **Buildea, typeche
 4. Crear repo en GitHub (decidir público/privado — recomendado privado) → push.
 5. Conectar a Vercel → cargar env vars (`NEXT_PUBLIC_*`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_ENCRYPTION_KEY`, `GEMINI_API_KEY`) → deploy → verificar signup/login/dashboard en prod.
 6. Commit del setup de Sprint 0.
+
+**Actualización (fin de sesión, 2026-05-12):** hechos los puntos **1** (proyecto Supabase `kuyuefagjwsocwnzvfac` creado + schema aplicado vía SQL editor — smoke test ✓), **4** (repo público `josuebustosn/ucat-plus`) y **6** (commit `d05d5b7`). El proyecto Supabase está en una org "UCAT+" distinta de la org del MCP conectado ("Piremos Organization"), por eso el MCP no lo ve. Pendiente:
+- Josué: re-autenticar el MCP de Supabase para incluir la org "UCAT+" (`/mcp` → supabase → re-auth → seleccionar "UCAT+" → reiniciar). Side-quest, no bloquea.
+- `npx supabase login` + `npx supabase link --project-ref kuyuefagjwsocwnzvfac` + `npm run gen:types` → genera `lib/supabase/types.ts` (los clientes Supabase funcionan sin esto por ahora).
+- Josué (dashboard Supabase → Authentication): confirmación de correo on/off, plantillas de email en español, redirect URLs (cuando exista la URL de Vercel).
+- Conectar el repo a Vercel → cargar env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_ENCRYPTION_KEY`, `GEMINI_API_KEY`) → deploy → verificar signup/login/dashboard en prod.
 
 ---
 
