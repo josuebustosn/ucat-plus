@@ -4,6 +4,24 @@ Journal de memoria del proyecto. Se actualiza al terminar cada tarea relevante. 
 
 ---
 
+## 2026-06-02 (tarde) — Deploy a producción + fix de env vars
+
+- **Deploy a Vercel hecho.** Proyecto `ucat-plus` en el team Piremos-Team, repo de GitHub conectado (auto-deploy en cada push). URL en vivo: **https://ucat-plus.vercel.app**. Las 4 env vars cargadas en `production` (preview pendiente — el CLI nuevo pide branch). `APP_ENCRYPTION_KEY` de producción es DISTINTA de la de dev (generada nueva). CLI de Vercel instalado (v54.7.1); `.vercel/` gitignoreado.
+- **Bug encontrado y arreglado:** `/login` y `/signup` crasheaban en el browser ("This page couldn't load") aunque el server daba 200. Causa: `lib/env.ts` iteraba `Object.entries(process.env)`, que en el bundle del cliente sale vacío (Next solo inlinea accesos literales `process.env.NEXT_PUBLIC_X`) → la validación zod fallaba → `clientEnv` reventaba al cargar. Fix: `clientEnv`/`serverEnv` ahora reciben un objeto `runtimeEnv` con accesos literales (patrón t3-env). Verificado en producción con Chrome DevTools: ambas páginas cargan con cero errores de consola.
+- **Pendiente para que el signup COMPLETE en la demo** (config de Supabase Auth, no se puede vía MCP porque el proyecto está en otra org): en el dashboard del proyecto → Authentication → Sign In/Providers → Email: decidir "Confirm email" ON/OFF (OFF = signup entra directo, ideal para demo); y Authentication → URL Configuration: Site URL + Redirect URL = la URL de Vercel.
+
+## 2026-06-02 — Entregables del equipo + checkpoint de clase
+
+- **Milestone Sprint 0:** funcionalmente completo (app + DB con RLS + auth + repo público + CI). Pendiente para cierre 100%: deploy a Vercel (URL en vivo), config de Auth en Supabase (redirect URLs + confirmación de correo on/off) y re-auth del MCP de Supabase (opcional). La página se presenta hoy en clase (local `npm run dev` o Vercel).
+- **Entregables individuales del equipo:** generados 5 documentos en `entregables/` (carpeta NO versionada — `.gitignore`). Reparto de las áreas no-código del proyecto, una por integrante; cada documento = briefing de la tarea + adelanto del informe con placeholders a completar:
+  - Identidad de marca y diseño visual → PPTX
+  - Estrategia de lanzamiento y redes (go-to-market) → PPTX
+  - Investigación de usuarios y validación → DOCX
+  - Copywriting y voz de marca → DOCX
+  - Prompting, coordinación y documentación → PDF
+  - Scripts de generación: `entregables/_build_docs.py` y `entregables/_build_decks.py` (re-ejecutables si cambia el reparto).
+- **Nota de privacidad:** el prompt de esta sesión (trae nombres del equipo y estrategia interna) NO se agregó a `docs/PROMPTS.md` por ser repo público. Pendiente que Josué decida si registrar una versión saneada.
+
 ## 2026-05-12 (tarde) — Sprint 0, parte 1: scaffold + base
 
 Ejecutado todo lo que se puede sin el proyecto Supabase real. **Buildea, typecheckea, lintea y pasa los tests (8/8 unit).**

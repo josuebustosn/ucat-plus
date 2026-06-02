@@ -9,6 +9,11 @@ import { z } from "zod";
  * - `clientEnv`  → variables `NEXT_PUBLIC_*` (disponibles también en el browser).
  * - `serverEnv`  → variables solo de servidor (service role, claves, etc.). Acceder a esto
  *   desde el cliente es un bug y lanza un error explícito.
+ *
+ * IMPORTANTE: cada variable se accede por su nombre LITERAL (`process.env.NEXT_PUBLIC_X`),
+ * nunca iterando `process.env`. En el bundle del browser, Next.js solo reemplaza los accesos
+ * literales por su valor; iterar `process.env` devuelve un objeto vacío en el cliente y haría
+ * fallar la validación. Es el mismo patrón "runtimeEnv" que usa t3-env.
  */
 
 const ClientSchema = z.object({
@@ -25,12 +30,16 @@ const ServerSchema = z.object({
   GEMINI_API_KEY: z.string().min(1).optional(),
 });
 
-function parseEnv<S extends z.ZodTypeAny>(schema: S, scope: string): z.infer<S> {
-  // Trata `KEY=""` como "no seteada" (las vacías en .env son ruido, no valores).
-  const source = Object.fromEntries(
-    Object.entries(process.env).map(([key, value]) => [key, value === "" ? undefined : value]),
+function parseEnv<S extends z.ZodTypeAny>(
+  schema: S,
+  scope: string,
+  raw: Record<string, string | undefined>,
+): z.infer<S> {
+  // Trata `KEY=""` como "no seteada" (las vacías son ruido, no valores).
+  const normalized = Object.fromEntries(
+    Object.entries(raw).map(([key, value]) => [key, value === "" ? undefined : value]),
   );
-  const result = schema.safeParse(source);
+  const result = schema.safeParse(normalized);
   if (!result.success) {
     const details = result.error.issues
       .map((i) => `  • ${i.path.join(".") || "(raíz)"}: ${i.message}`)
@@ -43,11 +52,18 @@ function parseEnv<S extends z.ZodTypeAny>(schema: S, scope: string): z.infer<S> 
   return result.data;
 }
 
-export const clientEnv = parseEnv(ClientSchema, "cliente");
+export const clientEnv = parseEnv(ClientSchema, "cliente", {
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+});
 
 export const serverEnv: z.infer<typeof ServerSchema> =
   typeof window === "undefined"
-    ? parseEnv(ServerSchema, "servidor")
+    ? parseEnv(ServerSchema, "servidor", {
+        SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+        APP_ENCRYPTION_KEY: process.env.APP_ENCRYPTION_KEY,
+        GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+      })
     : new Proxy({} as z.infer<typeof ServerSchema>, {
         get(_target, prop) {
           throw new Error(
